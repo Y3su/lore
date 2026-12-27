@@ -1,0 +1,23 @@
+{
+  "title": "Window test",
+  "lines": [
+    {
+      "speaker": "bf_emma",
+      "text": "The light went out.",
+      "start": 0,
+      "end": 3
+    },
+    {
+      "speaker": "am_michael",
+      "text": "Did you hear that?",
+      "start": 3.25,
+      "end": 5.25
+    },
+    {
+      "speaker": "af_heart",
+      "text": "Someone is outside.",
+      "start": 5.5,
+      "end": 8
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fable · Motion check</title>
+<style>
+*{box-sizing:border-box}body{background:#faf7f3;color:#221a1a;font:17px Georgia,serif;margin:0;padding:4vw}main{max-width:1100px;margin:auto}
+header,.row{display:flex;align-items:center;gap:15px}header{border-bottom:1px solid #ded5cd;padding-bottom:20px;font-weight:bold;font-size:26px}header span{color:#ed3306}
+small,button,time,label{font:14px 'Segoe UI',sans-serif}small{color:#655953}header small{margin-left:auto}
+h1{font-size:clamp(24px,4vw,44px);letter-spacing:-1px}#cast{display:flex;gap:12px;flex-wrap:wrap}article{background:white;border:1px solid #ded5cd;border-radius:20px;flex:1;min-width:min(180px,100%);text-align:center;padding:20px}article.live{border-color:#ed3306;box-shadow:0 0 0 1px #ed3306}
+svg{width:65%;max-width:160px;display:block;margin:0 auto 18px}b{font-size:21px;display:block;margin-bottom:7px}audio{width:100%;margin:12px 0}#caption{font-size:22px;text-align:center;margin:24px 0;min-height:60px;white-space:pre-line}button,label{cursor:pointer;border:1px solid #ded5cd;background:#fff;padding:9px 12px;border-radius:9px}
+button:hover,label:hover{background:#fff0e5}.row{flex-wrap:wrap}button[aria-current=true]{background:#eb3608;color:white}#lines{display:grid;gap:5px;margin:12px 0}#lines button{text-align:left}time{margin-left:auto}summary{cursor:pointer;margin:16px 0}input{max-width:100%}
+</style>
+<main><header><span>ıⅠı</span> Fable <small>Motion check</small></header><h1 id="title"></h1><div id="cast"></div>
+<div id="caption"></div><audio id="audio" controls preload="auto" src="mix.wav"></audio>
+<div class="row"><button onclick="step(-.04)">−40 ms</button><button onclick="step(.04)">+40 ms</button><button onclick="speed(this)">1× speed</button><time></time></div>
+<details open><summary>Jump to a line</summary><div id="lines"></div></details>
+<details><summary>Correct a mouth cue</summary><p>Pause on a shape, then adjust its boundary with the next shape. Save the corrected scene JSON beside the audio for Claude.</p><div class="row"><select id="cue"></select><button onclick="adjust(-.02)">Shorter</button><button onclick="adjust(.02)">Longer</button><button onclick="download()">Save scene JSON</button></div>
+<p>Load a corrected scene from this export</p><input type="file" accept=".json" onchange="loadJSON(this)"></details></main>
+<script id="data" type="application/json">__SCENE__</script>
+<script>
+const $=s=>document.querySelector(s),a=$('audio'),clock=$('time')
+let m=JSON.parse($('#data').textContent),actors={},current=[]
+const shapes={X:[19,1],A:[14,1.8],B:[20,5],C:[17,10],D:[18,16],E:[12,11],F:[7,8],G:[18,4],H:[14,9]}
+function build(){
+ $('#title').textContent=m.title; $('#cast').replaceChildren();$('#lines').replaceChildren()
+ actors=Object.create(null)
+ for(let l of m.lines){
+ if(!actors[l.speaker]){
+ let el=document.createElement('article'),col=['#debeff','#b3dfff','#ffc1dc','#ffda98','#b9ebd7'][Object.keys(actors).length%5]
+ el.innerHTML='<svg viewBox="0 0 140 140"><circle cx="70" cy="70" r="67" fill="'+col+'"/><g fill="#22191a"><ellipse cx="46" cy="53" rx="6" ry="9"/><ellipse cx="94" cy="53" rx="6" ry="9"/><ellipse class="mouth" cx="70" cy="96" rx="20" ry="1"/></g><rect x="57" y="93" width="26" height="5" rx="2" fill="white" opacity="0"/></svg><b></b><small></small>'
+ el.querySelector('b').textContent=l.name;actors[l.speaker]=el;$('#cast').append(el)
+ }
+ let btn=document.createElement('button')
+ btn.textContent=l.start.toFixed(2)+'s    ·    '+l.name+'    /    '+l.text
+ btn.onclick=()=>{a.currentTime=l.start;a.play()}
+ $('#lines').append(btn)
+ }
+}
+function tick(){
+ let t=a.currentTime,live=m.lines.filter(l=>l.start<=t&&t<l.end)
+ clock.textContent=t.toFixed(2)+' / '+m.seconds.toFixed(2)+' s'
+ $('#caption').textContent=live.map(l=>l.text).join('\n')
+ Array.from($('#lines').children).forEach((b,i)=>b.setAttribute('aria-current',live.includes(m.lines[i])))
+ let list=[]
+ for(let [k,el] of Object.entries(actors)){
+ let l=live.find(l=>l.speaker===k),c=l?.mouth.find(c=>c.start<=t&&t<c.end),s=c?.shape||'X'
+ el.classList.toggle('live',!!l)
+ let [x,y]=shapes[s]||shapes.X,shape=el.querySelector('.mouth')
+ shape.setAttribute('rx',x);shape.setAttribute('ry',y)
+ el.querySelector('rect').setAttribute('opacity',s==='B'||s==='G'?1:0)
+ el.querySelector('small').textContent=s==='X'?'Rest':'Shape '+s
+ if(c)list.push({c,l})
+ }
+ if(list.length!==current.length||list.some((item,i)=>item.c!==current[i]?.c)){
+ current=list;$('#cue').replaceChildren(...list.map(({c,l},i)=>new Option(l.name+' · '+c.shape,i)))
+ if(!list.length)$('#cue').add(new Option('No active cue'))
+ }
+}
+function step(n){a.pause();a.currentTime=Math.max(0,a.currentTime+n)}
+function speed(btn){a.playbackRate=a.playbackRate===1?.5:1;btn.textContent=a.playbackRate+'× speed'}
+function adjust(n){
+ a.pause();let item=current[+$('#cue').value];if(!item)return
+ let {l,c}=item,next=l.mouth[l.mouth.indexOf(c)+1]
+ if(!next||c.end+n<=c.start||c.end+n>=next.end)return alert('No room at this boundary.')
+ c.end=next.start=+(c.end+n).toFixed(5);tick()
+}
+function download(){let link=document.createElement('a');link.download='scene.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(m,null,2)]));link.click()}
+async function loadJSON(input){try{let j=JSON.parse(await input.files[0].text());if(j.lines.length!==m.lines.length||j.lines.some((l,i)=>l.take!==m.lines[i].take||!Array.isArray(l.mouth)))throw Error();m=j;build();tick()}catch{alert('Choose a scene from this export.')}}
+function frame(){tick();if(!a.paused)requestAnimationFrame(frame)}
+a.onplay=frame;a.onseeked=tick;a.onpause=tick;build();tick()
+</script></html>

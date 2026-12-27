@@ -1,0 +1,223 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Fable · Voice studio</title><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7f3;color:#1b1717;font:17px Georgia,serif;--red:#e83308;--line:#e2dbd5;--peach:#fff1e8;accent-color:var(--red)}
+header,.bar,footer,.row,.flex,.take{display:flex;align-items:center;gap:14px}header{height:72px;padding:0 2.3%;border-bottom:1px solid var(--line)}.brand,h1,h2{font-weight:bold;letter-spacing:-.6px;margin:0}.brand{font-size:30px}header i{background:#31b328;width:10px;height:10px;display:inline-block;border-radius:99px;margin-right:6px}.push{margin-left:auto}button,select,textarea,input{font:inherit;color:inherit;border:1px solid #cec6c1;border-radius:9px;background:white;padding:10px 14px;min-width:0}button,select{cursor:pointer}button:hover,.row:hover{filter:brightness(.97)}button:disabled{opacity:.45;cursor:default}button{font-weight:600}button svg{vertical-align:middle;margin-right:7px}.black{background:#171416;color:white;border-color:#171416}.primary{background:var(--red);border-color:var(--red);color:white}main{margin:auto;max-width:1510px;padding:0 1.6% 128px}.bar{padding:22px 6px}h1{font-size:clamp(25px,2.6vw,40px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}h2{font-size:27px}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(340px,1fr);gap:20px}section,aside,footer,dialog{background:white;border:1px solid var(--line);border-radius:16px;padding:13px;box-shadow:0 2px 4px #63462005}.head{padding:3px 9px 14px}.muted,small{color:#746c67;font:14px 'Segoe UI',sans-serif}.row{border:1px solid var(--line);border-radius:11px;padding:13px 16px;margin:8px 0;cursor:pointer;min-height:78px;gap:clamp(8px,1.4vw,24px)}.row.selected{border-color:var(--red);background:var(--peach)}.row b{display:block;font-size:19px;margin-bottom:4px}.body{flex:1;overflow-wrap:anywhere;line-height:1.23}.avatar{border-radius:50%;width:44px;height:44px;display:grid;place-items:center;font-size:21px;font-weight:bold;flex:none}.round{width:35px;height:35px;border-radius:50%;padding:0;border-color:#231f1d;font:15px Arial}.flat{background:none;border:0;padding:5px}.number{font-variant-numeric:tabular-nums;font-size:15px}.compact{padding:5px 12px}.field{display:block;margin:0 0 13px;font-weight:bold}select,textarea,.field input{display:block;width:100%;margin-top:6px;font-weight:normal}textarea{resize:vertical;min-height:82px;line-height:1.35}aside{padding:17px;align-self:start;position:sticky;top:8px;max-height:calc(100vh - 142px);overflow:auto}aside .head{padding:0 0 14px}input[type=range]{padding:0;margin:13px 0 20px;width:100%}.tabs{display:flex;padding:4px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}.tabs button{flex:1;border:0;font-weight:400;padding:8px}.on,.take.active{background:#f9e9de}.wide{width:100%}hr{border:0;border-top:1px solid var(--line);margin:15px -16px}h3{margin:0;font-size:20px}.take{margin-top:8px;padding:7px;border-radius:9px;gap:7px}.take label{cursor:pointer}footer{position:fixed;bottom:13px;left:1.3%;right:1.3%;padding:17px 23px;z-index:2;box-shadow:0 1px 18px #63320b0d}footer button.round{height:52px;width:52px;font-size:20px;flex:none}canvas{width:0;flex:1;height:60px;cursor:pointer;border-left:1px solid var(--line)}#clock{white-space:nowrap;font-variant-numeric:tabular-nums}details{margin:12px 0}summary{cursor:pointer;font:14px 'Segoe UI';color:#675b56}details input{width:100%}#notice{position:fixed;bottom:119px;left:50%;transform:translateX(-50%);background:#201b19;color:white;padding:12px 20px;border-radius:12px;z-index:8;font:15px 'Segoe UI';max-width:90%;overflow-wrap:anywhere}#notice:empty{display:none}dialog{width:min(470px,94vw);padding:24px}dialog::backdrop{background:#30201a55}dialog button{margin:5px 0}dialog input,dialog select{max-width:100%}#stop{color:var(--red)}.warning{color:#b32404}.tools{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.tools button{font-size:14px}.disabled{pointer-events:none;opacity:.75}
+@media(max-width:800px){.grid{display:flex;flex-direction:column}section,aside{width:100%}section{max-height:43vh;overflow:auto}aside{position:static;max-height:none}.bar{flex-wrap:wrap;gap:6px}.row{padding:9px}.avatar{width:32px;height:32px}.local,.number{display:none}body{font-size:15px}.bar h1{width:75%}footer{padding:9px;gap:7px}header{gap:6px}.brand{font-size:23px}}
+.delivery{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:7px 0 10px;padding:4px;border:1px solid var(--line);border-radius:11px}
+.delivery button{font:600 13px 'Segoe UI',sans-serif;border:0;padding:9px 2px;border-radius:7px}
+.delivery button[aria-pressed=true]{background:var(--peach);color:#bb300d;box-shadow:inset 0 0 0 1px #ffb99c}
+.hint{color:#715e54;line-height:1.45;display:block;margin:6px 0 12px;font-size:13px}
+.take small{font-size:12px}.take{flex-wrap:wrap}.take .raw{font:12px 'Segoe UI';text-decoration:underline;color:#643c2d}
+.actTitle{display:flex;align-items:center;justify-content:space-between}
+.actTitle button{font-size:13px;color:#b53212}
+</style>
+<header><svg id="logo" width="42" height="42" viewBox="0 0 40 40" stroke="#ed3206" stroke-width="4" stroke-linecap="round"><path d="M3 18v5M11 11v18M20 3v34M29 10v20M37 17v6"/></svg><span class="brand">Fable</span><span class="push local"><i></i>Local studio</span><button class="black" style="margin-left:10px" onclick="exportAll()">⇧　Export scene</button></header>
+<main><div class="bar"><h1 id="title"></h1><button class="flat" title="Scene settings" onclick="settings()">✎</button><button class="push" onclick="add()">＋ Add line</button><button class="primary" id="all" onclick="render(true)">Render scene</button></div>
+<div class="grid"><section><div class="flex head"><h2>Script</h2><button class="flat muted" onclick="pasteScript()">＋ Paste script</button><span id="count" class="push muted"></span></div><div id="rows"></div></section><aside id="editor"></aside></div></main>
+<footer><button class="round black" id="play" onclick="toggle()">▶</button><span id="clock"></span><canvas id="wave"></canvas><button id="stop" hidden onclick="cancelled=true">Stop after line</button></footer>
+<div id="notice" role="status"></div><dialog id="dlg"></dialog>
+<script>
+const $=s=>document.getElementById(s),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),num=n=>String(n).padStart(2,'0'),uid=()=>crypto.randomUUID(),logo=$('logo').outerHTML.replaceAll('42','22').replace('id="logo"','').replace('#ed3206','white')
+$('all').innerHTML=logo+'Render scene'
+let config,p,index=1,busy=false,cancelled=false,toastId,mode='preview',cache={},ctx,playing=false,sources=[],offset=0,origin=0,total=0,solo
+function msg(s,ms=4000){clearTimeout(toastId);$('notice').textContent=s;if(ms)toastId=setTimeout(()=>msg('',0),ms)}
+window.onunhandledrejection=e=>msg(e.reason.message,7000)
+const line=()=>p.lines[index],nameOf=v=>p.cast[v]||v.split('_').at(-1),color=v=>['#dfbfff','#b4dfff','#ffc1dd','#bcebd8','#ffe2ac'][Math.max(0,Object.keys(p.cast).indexOf(v))%5]
+function save(){localStorage.fable=JSON.stringify(p)}
+async function api(url,x){let r=await fetch('/'+url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(x)}),j=await r.json();if(!r.ok)throw Error(j.error);return j}
+const label=t=>['whisper','shout','laugh'].includes(t.acting)?t.acting[0].toUpperCase()+t.acting.slice(1):t.mode==='full'?'Production':t.mode==='vox'?'Directed':'Preview'
+function delivery(l){
+ const value=l.acting||'natural'
+ let hints={whisper:'Close, breathy speech. The original recording stays available.',shout:'Full-voice projection using this character’s reference. Short phrases work best.',laugh:'Adds a spoken “Ha ha ha!” before your dialogue. Check the take before approving.'}
+ return '<div class="actTitle"><b>Delivery</b><button class="flat" onclick="audition()">Hear examples</button></div><div class="delivery">'+['Natural','Whisper','Shout','Laugh'].map(x=>'<button aria-pressed="'+(value===x.toLowerCase())+'" onclick="if((line().acting||\'natural\')!==this.textContent.toLowerCase())edit(\'acting\',this.textContent.toLowerCase());draw()">'+x+'</button>').join('')+'</div>'+(hints[value]?'<small class="hint">'+hints[value]+'</small>':'')
+}
+function checkVoice(i){
+ const t=line().takes[i]
+ $('dlg').innerHTML='<button class="flat" style="float:right" onclick="$(\'dlg\').close()">×</button><h2>Compare '+esc(nameOf(t.voice))+'</h2><p>Listen for the same accent, tone and vowel sounds through the change in emotion.</p><button id="reference">▷ Original voice</button> <button id="current">▷ '+label(t)+' take</button><p class="hint">'+(t.similarity==null?'Too short or unavailable for automatic comparison.':'Local speaker similarity '+Number(t.similarity).toFixed(2)+' on a scale from −1 to 1. Higher means closer. This is a listening aid, not a probability. Scores below 0.40 are flagged for review.')+'</p>'
+ $('reference').onclick=()=>{pause(true);solo=new Audio('/original/'+encodeURIComponent(t.voice));solo.play()}
+ $('current').onclick=()=>hear(t.id)
+ $('dlg').showModal()
+}
+function audition(){
+ $('dlg').innerHTML='<button class="flat" style="float:right" onclick="$(\'dlg\').close()">×</button><h2>Compare performances</h2><p>Same line, two actors. Listen for how each voice changes with the delivery.</p><div id="pair"></div><p class="muted">Choose Finn or Luna in Voice to try your own line.</p>'
+ for(const style of ['Natural','Whisper','Laugh','Shout']){
+ let row=document.createElement('div')
+ row.className='take'
+ row.innerHTML='<b>'+style+'</b><span class="push"></span>'
+ for(const actor of ['Finn','Luna']){
+ const button=document.createElement('button')
+ button.textContent='▷ '+actor
+ button.onclick=()=>hear('cast'+actor.toLowerCase()+style.toLowerCase())
+ row.append(button)
+ }
+ $('pair').append(row)
+ }
+ $('dlg').showModal()
+}
+function select(i){if(busy)return;index=i;draw()}
+function draw(){
+ let l=line(),ref=l.voice.startsWith('ref')
+ $('title').textContent=p.title;$('count').textContent=p.lines.length+' lines'
+ list()
+ $('editor').innerHTML='<div class="flex head"><h2>Line '+num(index+1)+'</h2><button class="push compact" onclick="select((index+p.lines.length-1)%p.lines.length)">‹</button><button class="compact" onclick="select((index+1)%p.lines.length)">›</button></div>'+
+ '<label class="field">Voice<select onchange="changeVoice(this.value)">'+[...new Set([...Object.keys(p.cast),...config.voices])].map(v=>'<option value="'+esc(v)+'" '+(v===l.voice?'selected':'')+'>'+esc(nameOf(v))+' · '+esc(v.startsWith('ref')?'Custom':v)+'</option>').join('')+'</select></label>'+
+ '<label class="field">Dialogue<textarea oninput="edit(\'text\',this.value)" maxlength="500">'+esc(l.text)+'</textarea></label>'+
+ delivery(l)+
+ (!ref&&(!l.acting||l.acting==='natural')?'<label class="hint"><input type="checkbox" onchange="edit(\'matched\',this.checked);draw()" '+(l.matched?'checked':'')+'> Match the acting voice for natural lines</label>':'')+
+ (ref||l.matched||l.acting&&l.acting!=='natural'?'<label class="field">Direction<input value="'+esc(l.direction)+'" oninput="edit(\'direction\',this.value)"></label><small class="hint">Uses the saved character reference · typically 30–60 seconds.</small>':'<b>Pace</b><span style="float:right" class="muted" id="speed">'+l.speed.toFixed(2)+'×</span><input aria-label="Pace" type="range" min=".65" max="1.4" step=".05" value="'+l.speed+'" oninput="edit(\'speed\',+this.value);$(\'speed\').textContent=(+this.value).toFixed(2)+\'×\'"><div class="tabs"><button class="'+(mode==='preview'?'on':'')+'" onclick="mode=\'preview\';draw()">▷　Preview</button><button '+(config.full?'':'disabled')+' class="'+(mode==='full'?'on':'')+'" onclick="mode=\'full\';draw()">◉　Production</button></div>')+
+ '<button class="primary wide" onclick="render(false)" '+(l.locked?'disabled':'')+'>'+logo+'Render line</button><details><summary>Shot timing &amp; cast</summary><div class="flex">'+['start','end','gap'].map(k=>'<label class="field">'+k+' (s)<input type="number" min="0" step=".01" placeholder="Auto" value="'+esc(l[k])+'" onchange="line().'+k+'=this.value;save();list()"></label>').join('')+'</div><button onclick="cast()">Manage voices</button></details>'+
+ '<hr><div class="flex"><h3>Takes</h3><small class="push">'+l.takes.length+(l.takes.length===1?' take':' takes')+'</small></div>'+l.takes.map((t,i)=>'<div class="take '+(l.id===t.id?'active':'')+'"><label><input type="radio" name="take" '+(l.id===t.id?'checked':'')+' onchange="restore('+i+')"> Take '+num(i+1)+'</label><small>'+label(t)+'</small>'+(t.review!==undefined?'<button class="raw flat" onclick="checkVoice('+i+')">'+(t.review?'Check voice':'Compare')+'</button>':'')+(t.raw?'<button class="raw flat" onclick="hear(\''+esc(t.id)+'\',true)">Raw</button>':'')+'<span class="push number">'+t.duration.toFixed(2)+'s</span><button class="round" onclick="hear(line().takes['+i+'].id)">▶</button></div>').join('')+
+ '<div class="tools"><button onclick="line().locked=!line().locked;save();draw()" '+(!l.id?'disabled':'')+'>'+(l.locked?'Unlock':'Lock take')+'</button><button onclick="cast()">Voices</button><button onclick="removeLine()">Delete line</button></div>'
+ save()
+}
+function list(){
+ let end=0;total=0
+ $('rows').innerHTML=p.lines.map((l,i)=>{
+ l.at=l.start==null||l.start===''?end:+l.start
+ end=l.at+(l.duration||0);total=Math.max(end,total)
+ let over=l.end!=null&&l.end!==''&&end>+l.end
+ end+=+(l.gap||0)
+ return '<div class="row '+(index===i?'selected':'')+'" onclick="select('+i+')"><strong class="number">'+num(i+1)+'</strong><div class="avatar" style="background:'+color(l.voice)+'">'+esc(nameOf(l.voice)[0]?.toUpperCase())+'</div><div class="body"><b>'+esc(nameOf(l.voice))+(l.locked?' · Locked':'')+'</b>'+esc(l.text||'New line')+'</div><span class="number '+(over?'warning':'')+'">'+(over?'Over · ':'')+(l.id?l.duration.toFixed(2)+'s':'Draft')+'</span><button class="round" '+(l.id?'':'disabled')+' onclick="event.stopPropagation();hear(p.lines['+i+'].id)">▶</button></div>'
+ }).join('')
+ waveform()
+ for(let l of p.lines)if(l.id&&!cache[l.id])load(l.id).then(waveform)
+}
+function edit(k,v){if(line().locked){msg('Unlock the take first');draw();return}Object.assign(line(),{[k]:v,id:null,duration:0});pause(true);list();save()}
+function changeVoice(v){edit('voice',v);draw()}
+function restore(i){if(!line().locked){Object.assign(line(),{acting:'natural',matched:false,raw:false,review:undefined,similarity:null,spoken:line().takes[i].text},line().takes[i]);pause(true)}else msg('Unlock the active take first');draw()}
+function add(){if(busy)return;p.lines.splice(++index,0,{voice:p.lines[index-1].voice,text:'',line:uid(),speed:1,takes:[],gap:.38});draw();$('editor').querySelector('textarea').focus()}
+function removeLine(){if(!line().locked&&p.lines.length>1&&confirm('Remove this line?')){p.lines.splice(index,1);index=Math.max(index-1,0);draw()}}
+function working(v){busy=v;document.querySelector('main').classList.toggle('disabled',v);$('stop').hidden=!v}
+async function render(all){
+ if(busy)return;pause(true);cancelled=false;working(true)
+ try{for(let [i,l] of p.lines.entries()){
+ if((!all&&index!==i)||l.locked)continue
+ if(cancelled)break
+ if(all&&l.id&&(l.mode===mode||l.mode==='vox'||mode==='preview'))continue
+ if(!l.text.trim())throw Error('Enter dialogue on line '+(i+1))
+ let acting=l.acting||'natural'
+ let t={review:undefined,similarity:null,voice:l.voice,text:l.text,speed:l.speed,acting,matched:!!l.matched,mode:l.matched||l.voice.startsWith('ref')||acting!=='natural'?'vox':mode,direction:l.direction||'',alternate:l.takes.some(a=>a.acting===acting&&a.voice===l.voice&&a.text===l.text),raw:false,spoken:l.text}
+ msg('Rendering line '+(i+1)+(t.mode==='vox'?' · directed voice…':'…'),0)
+ let a=await api('render',t)
+ Object.assign(t,a);l.takes.push(t)
+ if(!l.id||(!all&&l.mode==='preview'))Object.assign(l,t)
+ else if(!all){msg('New take saved. Select it to replace the active take.',6000)}
+ if(all&&l.mode==='preview'&&t.mode!=='preview')Object.assign(l,t)
+ draw()
+ if(!all)hear(t.id)
+ }if(cancelled)msg('Stopped');else if(all||$('notice').textContent.startsWith('Rendering'))msg('Takes saved')}finally{working(false)}
+}
+async function exportAll(){
+ if(busy)return
+ if(p.lines.some(l=>!l.id))return msg('Render all draft lines before exporting.')
+ if(p.lines.some(l=>l.review)&&!confirm('Some takes need a voice check. Export them anyway?'))return
+ if(p.lines.some(l=>l.mode==='preview')&&!confirm('Include preview takes in this export?'))return
+ working(true);$('stop').hidden=true;msg('Generating subtitles and mouth cues…',0)
+ try{
+ let r=await api('export',p);msg('',0)
+ $('dlg').innerHTML='<h2>Scene exported</h2><p style="overflow-wrap:anywhere">'+esc(r.folder)+'</p><p>Open the motion check to review subtitles and mouth cues with your audio.</p><a target="_blank" rel="noopener" href="'+esc(r.preview)+'">Open motion check ↗</a>　<button onclick="$(\'dlg\').close()">Done</button>'
+ $('dlg').showModal()
+ }finally{working(false)}
+}
+function pasteScript(){
+ $('dlg').innerHTML='<h2>Append script</h2><p>One line per speaker. Use the cast names or voice IDs.</p><textarea id="scriptText" rows="8" placeholder="Narrator: The light went out.&#10;Elias: Wait!&#10;Luna: I heard it too."></textarea><button class="primary" id="append">Append lines</button> <button onclick="$(\'dlg\').close()">Cancel</button>'
+ $('append').onclick=()=>{
+ let ls=[]
+ for(let raw of $('scriptText').value.split('\n').filter(x=>x.trim())){
+ let pos=raw.indexOf(':'),actor=raw.slice(0,pos).trim().toLowerCase()
+ let voice=[...Object.keys(p.cast),...config.voices].find(v=>v===actor||nameOf(v).toLowerCase()===actor)
+ if(pos<0)voice=line().voice
+ let text=raw.slice(pos+1).trim()
+ if(!voice||!text||text.length>500)return alert('Check the speaker and text on line '+(ls.length+1))
+ ls.push({line:uid(),voice,text,speed:1,gap:.38,takes:[]})
+ }
+ if(!ls.length)return
+ index=p.lines.length
+ if(index===1&&!p.lines[0].text&&!p.lines[0].takes.length){p.lines=[];index=0}
+ p.lines.push(...ls);draw();$('dlg').close();$('rows').children[index].scrollIntoView({block:'center'})
+ }
+ $('dlg').showModal()
+}
+function settings(){
+ $('dlg').innerHTML='<h2>Scene settings</h2><p>Project name</p><input id="rename" class="wide" value="'+esc(p.title)+'"><p><button onclick="p.title=$(\'rename\').value;draw();$(\'dlg\').close()">Rename</button> <button onclick="backup()">Save project JSON</button></p><p>Import project or Claude timing JSON</p><input type="file" onchange="importScene(this)" accept=".json"><p><button onclick="newScene()">New scene</button> <button onclick="$(\'dlg\').close()">Close</button></p>'
+ $('dlg').showModal()
+}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)]));a.download=p.title+'.json';a.click()}
+function newScene(){backup();p={title:'New scene',cast:p.cast,lines:[{voice:'bf_emma',line:uid(),speed:1,gap:.38,text:'',takes:[]}]};index=0;pause(true);draw();$('dlg').close()}
+async function importScene(el){
+ try{
+ const j=JSON.parse(await el.files[0].text()),cast={...p.cast,...j.cast}
+ if(!Array.isArray(j.lines)||!j.lines.length||j.lines.length>500)throw Error('Invalid lines')
+ let ls=j.lines.map(x=>{
+ let v=x.voice||x.speaker
+ if(typeof v!=='string'||typeof cast[v]!=='string'&&Object.hasOwn(cast,v)||x.duration!=null&&(!Number.isFinite(x.duration)||x.duration<0||x.duration>900)||x.takes?.some(t=>!Number.isFinite(t.duration)||!Number.isFinite(t.speed)||typeof t.voice!=='string')||!(Object.hasOwn(cast,v)||config.voices.includes(v))||typeof x.text!=='string'||(x.start!=null&&x.start!==''&&!(+x.start>=0))||(x.end!=null&&x.end!==''&&!(+x.end>+(x.start||0))))throw Error('Check speaker and timing')
+ if(x.id&&!/^[a-z0-9]+$/.test(x.id))throw Error('Invalid audio')
+ return {...x,voice:v,line:x.line||uid(),speed:+x.speed||1,takes:(x.takes||[]).filter(t=>/^[a-z0-9]+$/.test(t.id)),duration:+x.duration||0,gap:x.gap??.38}
+ })
+ backup();pause(true);p={cast,title:j.title||'Imported scene',lines:ls};index=0;draw();$('dlg').close()
+ }catch(e){alert(e.message)}
+}
+async function cast(){
+ config.vox=(await (await fetch('/init')).json()).vox
+ $('dlg').innerHTML='<h2>Cast</h2><p>Character name</p><input id="actor" value="'+esc(nameOf(line().voice))+'"><button onclick="p.cast[line().voice]=$(\'actor\').value;draw();$(\'dlg\').close()">Rename</button><hr><h3>New custom voice</h3><p>Use a description or an authorized WAV recording (5–30 seconds). Custom renders can take a minute and use over 4 GB of RAM.</p><textarea id="style" placeholder="A gentle, warm English voice"></textarea><input type="file" id="wav" accept=".wav"><p><input id="consent" type="checkbox"> I have permission to clone this recording.</p><p id="status"></p><button class="primary" onclick="createVoice(this)" '+(config.vox?'':'disabled')+'>'+(config.vox?'Create voice':'Model unavailable')+'</button> <button onclick="$(\'dlg\').close()">Close</button>'
+ $('dlg').showModal()
+}
+async function createVoice(btn){
+ let f=$('wav').files[0],r
+ try{
+ btn.disabled=true;$('status').textContent='Preparing voice…'
+ if(f){if(!$('consent').checked)throw Error('Permission required')
+ let wav=await new Promise(resolve=>{let reader=new FileReader;reader.onload=()=>resolve(reader.result.split(',')[1]);reader.readAsDataURL(f)})
+ r=await api('reference',{wav,permission:true})}
+ else{if(!$('style').value.trim())throw Error('Describe the new voice first')
+ r=await api('render',{voice:'design',direction:$('style').value,text:"When I was young, I used to count the ships from this window. There were always seven."})}
+ let v='ref'+r.id;p.cast[v]=$('actor').value+' · custom';changeVoice(v);$('dlg').close();hear(r.id)
+ }catch(e){$('status').textContent=e.message}finally{btn.disabled=false}
+}
+async function load(id){
+ if(cache[id])return cache[id]
+ ctx??=new AudioContext()
+ let r=await fetch('/audio/'+id)
+ if(!r.ok)throw Error('Missing take. Render the line again.')
+ return cache[id]=await ctx.decodeAudioData(await r.arrayBuffer())
+}
+function hear(id,raw=false){pause(true);solo=new Audio((raw?'/raw/':'/audio/')+id);solo.play()}
+function pause(reset=false){
+ if(playing)offset=ctx.currentTime-origin
+ if(reset)offset=0
+ playing=false;solo?.pause();sources.forEach(s=>s.stop());sources=[];$('play').textContent='▶';waveform()
+}
+async function toggle(){
+ if(playing)return pause()
+ if(!total)return msg('Render a line first.')
+ solo?.pause()
+ await Promise.all(p.lines.filter(l=>l.id).map(l=>load(l.id)))
+ await ctx.resume()
+ if(offset>=total)offset=0
+ origin=ctx.currentTime-offset
+ for(let l of p.lines)if(l.id&&l.at+l.duration>offset){
+ let s=ctx.createBufferSource();s.buffer=cache[l.id];s.connect(ctx.destination);s.start(Math.max(ctx.currentTime,origin+l.at),Math.max(0,offset-l.at));sources.push(s)}
+ playing=true;$('play').textContent='Ⅱ';frame()
+}
+function frame(){if(!playing)return;offset=ctx.currentTime-origin;if(offset>=total)return pause(true);waveform();requestAnimationFrame(frame)}
+const clock=t=>num(Math.floor(t/60))+':'+num(Math.floor(t%60))
+function waveform(){
+ let c=$('wave'),w=c.width=c.clientWidth*2,h=c.height=120,g=c.getContext('2d')
+ $('clock').textContent=clock(offset)+' / '+clock(total)
+ if(!total||!w)return
+ for(let l of p.lines){
+ let a=cache[l.id]?.getChannelData(0);if(!a)continue
+ let width=w*l.duration/total;if(!Number.isFinite(width)||width>100000)continue
+ g.fillStyle=color(l.voice);g.filter='saturate(180%) brightness(.9)'
+ for(let x=0;x<width;x+=9){
+ let peak=0;for(let k=0;k<50;k++)peak=Math.max(peak,Math.abs(a[Math.floor((x+9*k/50)/width*a.length)]||0))
+ let v=4+Math.sqrt(peak)*49
+ g.fillRect(l.at*w/total+x,60-v,5,2*v)
+ }}
+ g.fillStyle='#ec3907';g.fillRect(w*offset/total,0,4,h)
+}
+$('wave').onclick=e=>{let resume=playing;pause();offset=e.offsetX/$('wave').clientWidth*total;if(resume)toggle();else waveform()}
+onresize=waveform
+fetch('/init').then(r=>r.json()).then(j=>{config=j;p=JSON.parse(localStorage.fable||'null')||j.demo;if(j.vox)p.cast.reffablecast??='Finn';if(p.cast.reffablecast==='Finn · custom')p.cast.reffablecast='Finn';index=Math.min(index,p.lines.length-1);draw()})
+</script></html>
+

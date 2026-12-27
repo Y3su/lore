@@ -1,0 +1,31 @@
+# Only explicitly listed source files belong in Git.
+*
+!/.gitignore
+!/.githooks/
+!/.githooks/post-commit
+!/.github/
+!/.github/workflows/
+!/.github/workflows/check.yml
+!/README.md
+!/BENCHMARK.md
+!/Start Fable.cmd
+!/requirements.txt
+!/index.html
+!/player.html
+!/timing-example.json
+!/assemble_audition.py
+!/audition2.py
+!/bench.py
+!/cast_report.py
+!/cast_test.py
+!/consistency.py
+!/luna_test.py
+!/performance.py
+!/projected.py
+!/score_luna.py
+!/showcase.py
+!/studio.py
+!/test_direction.py
+!/validate.py
+!/variations.py
+!/vox.py
