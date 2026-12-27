@@ -29,7 +29,7 @@ const label=t=>['whisper','shout','scream','laugh'].includes(t.acting)?t.acting[
 function delivery(l){
  const value=l.acting||'natural'
  let hints={scream:'For a short, desperate cry. Compare with the original voice before locking the take.',whisper:'Close, breathy speech. The original recording stays available.',shout:'Full-voice projection using this character’s reference. Short phrases work best.',laugh:'Adds a spoken “Ha ha ha!” before your dialogue. Check the take before approving.'}
- return '<div class="actTitle"><b>Delivery</b><button class="flat" onclick="audition()">Hear examples</button></div><div class="delivery">'+['Natural','Whisper','Shout','Scream','Laugh'].map(x=>'<button aria-pressed="'+(value===x.toLowerCase())+'" onclick="if((line().acting||\'natural\')!==this.textContent.toLowerCase())edit(\'acting\',this.textContent.toLowerCase());draw()">'+x+'</button>').join('')+'</div>'+(hints[value]?'<small class="hint">'+hints[value]+'</small>':'')
+ return '<div class="actTitle"><b>Delivery</b><button class="flat" onclick="audition()">Hear examples</button></div><div class="delivery">'+['Natural','Whisper','Shout','Scream','Laugh'].map(x=>'<button aria-pressed="'+(value===x.toLowerCase())+'" onclick="if((line().acting||\'natural\')!==this.textContent.toLowerCase())edit(\'acting\',this.textContent.toLowerCase());draw()">'+x+'</button>').join('')+'</div>'+(value==='scream'&&l.voice==='af_heart'?'<label class="hint"><input type="checkbox" onchange="edit(\'gasp\',this.checked);draw()" '+(l.gasp!==false?'checked':'')+'> Panic inhale · adds 0.28 s</label>':'')+(hints[value]?'<small class="hint">'+hints[value]+'</small>':'')
 }
 function checkVoice(i){
  const t=line().takes[i]
@@ -84,7 +84,7 @@ function list(){
 }
 function edit(k,v){if(line().locked){msg('Unlock the take first');draw();return}Object.assign(line(),{[k]:v,id:null,duration:0});pause(true);list();save()}
 function changeVoice(v){edit('voice',v);draw()}
-function restore(i){if(!line().locked){Object.assign(line(),{acting:'natural',matched:false,raw:false,review:undefined,similarity:null,spoken:line().takes[i].text},line().takes[i]);pause(true)}else msg('Unlock the active take first');draw()}
+function restore(i){if(!line().locked){Object.assign(line(),{acting:'natural',gasp:true,matched:false,raw:false,review:undefined,similarity:null,spoken:line().takes[i].text},line().takes[i]);pause(true)}else msg('Unlock the active take first');draw()}
 function add(){if(busy)return;p.lines.splice(++index,0,{voice:p.lines[index-1].voice,text:'',line:uid(),speed:1,takes:[],gap:.38});draw();$('editor').querySelector('textarea').focus()}
 function removeLine(){if(!line().locked&&p.lines.length>1&&confirm('Remove this line?')){p.lines.splice(index,1);index=Math.max(index-1,0);draw()}}
 function working(v){busy=v;document.querySelector('main').classList.toggle('disabled',v);$('stop').hidden=!v}
@@ -96,7 +96,7 @@ async function render(all){
  if(all&&l.id&&(l.mode===mode||l.mode==='vox'||mode==='preview'))continue
  if(!l.text.trim())throw Error('Enter dialogue on line '+(i+1))
  let acting=l.acting||'natural'
- let t={review:undefined,similarity:null,voice:l.voice,text:l.text,speed:l.speed,acting,matched:!!l.matched,mode:l.matched||l.voice.startsWith('ref')||acting!=='natural'?'vox':mode,direction:l.direction||'',alternate:l.takes.some(a=>a.acting===acting&&a.voice===l.voice&&a.text===l.text),raw:false,spoken:l.text}
+ let t={review:undefined,similarity:null,voice:l.voice,text:l.text,speed:l.speed,acting,gasp:l.gasp!==false,matched:!!l.matched,mode:l.matched||l.voice.startsWith('ref')||acting!=='natural'?'vox':mode,direction:l.direction||'',alternate:l.takes.some(a=>a.acting===acting&&a.voice===l.voice&&a.text===l.text),raw:false,spoken:l.text}
  msg('Rendering line '+(i+1)+(t.mode==='vox'?' · directed voice…':'…'),0)
  let a=await api('render',t)
  Object.assign(t,a);l.takes.push(t)

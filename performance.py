@@ -85,3 +85,15 @@ def prepare(text,acting,direction,gentle=False):
         if not text.endswith(('!','?')):text=text.rstrip('.')+'!!!'
     return text,prompt
 
+
+
+def panic_edge(y,sr):
+    # Unstable throat resonance that follows the most projected vowels.
+    core=signal.sosfilt(signal.butter(2,[300,2500],fs=sr,btype='bandpass',output='sos'),y)
+    env=np.sqrt(np.maximum(0,ndimage.uniform_filter1d(core**2,int(.032*sr))))
+    pressure=np.clip(env/(np.percentile(env,98)+1e-8),0,1)
+    t=np.arange(len(y))/sr
+    tremor=.20*np.sin(2*np.pi*43*t+2*np.sin(31*t))+.13*np.sin(2*np.pi*74*t+3*np.sin(12*t))
+    edge=np.tanh(8*core)*.16
+    z=y+pressure*(core*tremor+edge*.52)
+    return z*min(.91/(np.max(abs(z))+1e-9),1)

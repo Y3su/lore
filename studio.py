@@ -71,11 +71,13 @@ def render(d):
         model=loaded=None
         gc.collect()
         raw=path.with_suffix('.raw.wav')
-        def perform(path,anchor,key):
-            result=vox.generate(path,text,direction,anchor,key)
+        def perform(path,anchor,key,style=direction):
+            result=vox.generate(path,text,style,anchor,key)
             audio,s=sf.read(path)
             if voice!='design':audio=performance.finish(audio,s,acting,key)
             if s!=rate:audio=resample_poly(audio,rate//math.gcd(rate,s),s//math.gcd(rate,s),axis=0)
+            if acting=='scream' and voice=='af_heart':
+                audio=performance.panic_edge(audio,rate)
             return result,audio
         if acting=='scream' and voice=='af_heart' and file('lunascream').exists():
             fallback=ref
@@ -86,12 +88,17 @@ def render(d):
             try:
                 first=consistency.score(original,x,rate)
                 if first is not None and first<.4:
-                    second_seed=222 if not d.get('alternate') else secrets.randbelow(2147483646)+1
-                    alt,y=perform(trial,fallback,second_seed)
+                    second_seed=1919344435 if not d.get('alternate') else secrets.randbelow(2147483646)+1
+                    retry_style=direction
+                    if file('lunastable').exists():
+                        fallback=file('lunastable')
+                        retry_style='An adult woman screaming in sheer terror, raw full-throated sustained scream from the chest in her own mature speaking register, her voice tears and breaks, gasping desperately for air'+direction[len(performance.STYLES['scream']):]
+                    alt,y=perform(trial,fallback,second_seed,retry_style)
                     stats['elapsed']+=alt['elapsed']
                     second=consistency.score(original,y,rate)
                     if second is not None and second>first:
                         trial.replace(raw)
+                        direction=retry_style
                         ref,seed,x=fallback,second_seed,y
             except Exception:
                 traceback.print_exc()
@@ -99,11 +106,17 @@ def render(d):
                 trial.unlink(missing_ok=True)
         else:
             stats,x=perform(raw,ref,seed)
+        speech_only=x
+        if acting=='scream' and voice=='af_heart' and d.get('gasp',True) and file('lunagasp').exists():
+            breath,sr=sf.read(file('lunagasp'))
+            if sr==rate and breath.ndim==1 and 0<len(breath)<rate:
+                x=np.concatenate((breath,x))
         sf.write(path,x/max(1,np.max(abs(x))/.96),rate)
         extra=dict(seed=seed,spoken=text,secondsToRender=stats['elapsed'],raw=True)
+        if acting=="scream" and voice=="af_heart":extra["gasp"]=len(x)>len(speech_only)
         if original:
             try:
-                similarity=consistency.score(original,x,rate)
+                similarity=consistency.score(original,speech_only,rate)
             except Exception:
                 traceback.print_exc()
                 similarity=None
