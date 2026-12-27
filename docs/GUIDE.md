@@ -52,3 +52,11 @@ Use **Compare** or **Check voice** beside a directed take to play the original a
 The GitHub repository contains source only. A fresh clone requires a Python virtual environment with requirements.txt and separate local assets. Restore models, llama, lip, auditions and library from your own trusted installation before launching. Keep project JSON and recordings backed up separately.
 
 This workstation uses Git hooks configured with `git config core.hooksPath .githooks`. Each commit on main pushes to Y3su/lore and verifies the remote revision. New clones require explicit hook setup and the same authenticated origin URL. Review staged changes and add new source paths to .gitignore individually. Use Conventional Commits. To disable automatic pushes locally run `git config --unset core.hooksPath`.
+
+## Scream
+
+Choose **Scream** under Delivery for a brief cry of alarm. Start with one short phrase and listen for dropped syllables. For a controlled warning use **Shout**. Both preserve the original script for captions. Scream adds irregular strain to louder vowels without transposing the recording.
+
+On the configured PC, Luna's first reference combines three seconds of her neutral voice with a distressed performance she generated locally. This file stays in `library/lunascream.wav`. If the original-reference score falls below 0.40, Lore tries a second performance with her ordinary shout reference and selects the closer match. Budget up to two renders. Short clips under 1.3 seconds and unavailable scores need manual review. If the extended reference is absent, Lore uses the existing shout reference directly.
+
+Use **Compare** or **Check voice** to hear the selected take beside the original. Similarity can favor calmer takes and cannot verify the words. Rerender for another reading if a line sounds too mild or strained.

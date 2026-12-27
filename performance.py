@@ -23,6 +23,16 @@ def finish(x,sr,acting,seed):
     x=np.array(x,dtype=float)
     if x.ndim!=1 or not len(x) or not np.all(np.isfinite(x)):raise ValueError('Invalid voice audio')
     x=signal.sosfilt(signal.butter(2,65,fs=sr,btype='highpass',output='sos'),x)
+    if acting=='scream':
+        # Add irregular strain on loud vowels only. Keep the pitch and consonants intact.
+        core=signal.sosfilt(signal.butter(2,[220,2200],fs=sr,btype='bandpass',output='sos'),x)
+        energy=np.sqrt(np.maximum(0,ndimage.uniform_filter1d(core*core,int(.035*sr))))
+        weight=np.clip((energy/(np.max(energy)+1e-9)-.24)*1.9,0,1)
+        rng=np.random.default_rng(seed)
+        t=np.arange(len(x))/sr
+        flutter=np.interp(t,np.arange(0,t[-1]+.045,.045),rng.uniform(35,67,len(np.arange(0,t[-1]+.045,.045))))
+        x*=1+.19*weight*np.sin(2*np.pi*np.cumsum(flutter)/sr)
+        acting='shout'
     if acting=='whisper':
         x=whisper(x,sr,seed)
     elif acting=='shout':
@@ -53,6 +63,7 @@ def finish(x,sr,acting,seed):
 
 STYLES={
     'whisper':'ASMR, whispering a secret directly into your ear, extremely breathy, barely audible, voiceless whisper',
+    'scream':'She is SCREAMING at the top of her lungs in absolute terror, shrill ragged screams, her voice cracks under the strain, desperate and terrified',
     'shout':'A sudden piercing desperate SHOUT, calling out at full volume across a roaring crowd. Forceful open vowels, pushing hard from the chest, breathless with urgency',
     'laugh':'Bursting into genuine uncontrollable laughter, laughing out loud, chuckling between words',
 }
@@ -69,7 +80,7 @@ def prepare(text,acting,direction,gentle=False):
     prompt=(GENTLE[acting] if gentle and acting in GENTLE else STYLES[acting])+(', '+user if user else '')
     if acting=='laugh' and not re.match(r'^(?:ha[ ,.!-]*){2}',text,re.I):
         text=('Ha ha! ' if gentle else 'Ha ha ha! ')+text
-    if acting=='shout':
+    if acting in ('shout','scream'):
         text=re.sub(r'!+', '!!!',text.upper())
         if not text.endswith(('!','?')):text=text.rstrip('.')+'!!!'
     return text,prompt

@@ -46,8 +46,10 @@ Luna: I did. And I think it saw us.
 | --- | --- | --- |
 | Block out the scene | Preview · Kokoro INT8 | Rhythm, gaps and overlaps |
 | Record a natural reading | Production · full precision Kokoro | Clarity and timing changes |
-| Direct a character | Whisper, Shout or Laugh · VoxCPM2 | Emotion, accent and any extra words |
+| Direct a character | Whisper, Shout, Scream or Laugh · VoxCPM2 | Emotion, accent and any extra words |
 | Keep the same voice across deliveries | Match the acting voice for natural lines | Compare a calm take with the strongest emotion |
+
+Use **Shout** for a projected warning and **Scream** for a short, desperate cry. Luna can automatically retry once if her voice drifts. [How the retry works](docs/GUIDE.md#scream).
 
 Use **Hear examples** to audition Finn and Luna saying the same words four ways. For your own cast, start with a preset, describe an original voice or use a 5–30 second WAV from a consenting speaker. Listen before approving each take. Speaker similarity is a review aid, especially for breathy or forceful lines.
 

@@ -54,24 +54,51 @@ def render(d):
                 sf.write(ref,sample,sr)
         # Identity is always measured against the original, never a previous take.
         original=ref
-        if acting=='shout' and ref:
+        if acting in ('shout','scream') and ref:
             tuned={'reffablecast':'finncallref','af_heart':'lunacallref'}.get(voice)
             if tuned and file(tuned).exists():ref=file(tuned)
         gentle=voice=='af_heart' and acting in performance.GENTLE
         if gentle and file('lunastable').exists():ref=file('lunastable')
         direction=d.get('direction','')
-        if acting!='natural':text,direction=performance.prepare(text,acting,direction,gentle)
+        if acting!='natural':
+            text,direction=performance.prepare(text,acting,direction,gentle)
+            if acting=='scream' and voice!='af_heart':
+                direction=direction.replace('She is SCREAMING','SCREAMING',1).replace('her voice','the voice',1)
         elif not direction and voice!='design':direction='Natural conversational delivery, clear and calm'
         seed=secrets.randbelow(2147483646)+1
         if not d.get('alternate') and voice in ('reffablecast','af_heart'):
-            seed={'natural':142,'whisper':857,'laugh':142 if gentle else 1919344435,'shout':222}[acting]
+            seed={'natural':142,'whisper':857,'laugh':142 if gentle else 1919344435,'shout':222,'scream':222}[acting]
         model=loaded=None
         gc.collect()
         raw=path.with_suffix('.raw.wav')
-        stats=vox.generate(raw,text,direction,ref,seed)
-        x,s=sf.read(raw)
-        if voice!='design':x=performance.finish(x,s,acting,seed)
-        if s!=rate:x=resample_poly(x,rate//math.gcd(rate,s),s//math.gcd(rate,s),axis=0)
+        def perform(path,anchor,key):
+            result=vox.generate(path,text,direction,anchor,key)
+            audio,s=sf.read(path)
+            if voice!='design':audio=performance.finish(audio,s,acting,key)
+            if s!=rate:audio=resample_poly(audio,rate//math.gcd(rate,s),s//math.gcd(rate,s),axis=0)
+            return result,audio
+        if acting=='scream' and voice=='af_heart' and file('lunascream').exists():
+            fallback=ref
+            ref=file('lunascream')
+            if not d.get('alternate'):seed=857
+            stats,x=perform(raw,ref,seed)
+            trial=path.with_suffix('.trial.wav')
+            try:
+                first=consistency.score(original,x,rate)
+                if first is not None and first<.4:
+                    second_seed=222 if not d.get('alternate') else secrets.randbelow(2147483646)+1
+                    alt,y=perform(trial,fallback,second_seed)
+                    stats['elapsed']+=alt['elapsed']
+                    second=consistency.score(original,y,rate)
+                    if second is not None and second>first:
+                        trial.replace(raw)
+                        ref,seed,x=fallback,second_seed,y
+            except Exception:
+                traceback.print_exc()
+            finally:
+                trial.unlink(missing_ok=True)
+        else:
+            stats,x=perform(raw,ref,seed)
         sf.write(path,x/max(1,np.max(abs(x))/.96),rate)
         extra=dict(seed=seed,spoken=text,secondsToRender=stats['elapsed'],raw=True)
         if original:
