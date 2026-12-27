@@ -8,7 +8,7 @@
 !/.github/workflows/check.yml
 !/README.md
 !/BENCHMARK.md
-!/Start Fable.cmd
+!/Start Lore.cmd
 !/requirements.txt
 !/index.html
 !/player.html
@@ -30,3 +30,12 @@
 !/variations.py
 !/vox.py
 !/.gitattributes
+!/docs/
+!/docs/brand/
+!/docs/brand/lore-banner.svg
+!/docs/brand/lore-logo.svg
+!/docs/brand/lore-wordmark.svg
+!/docs/brand/lore-editor.png
+!/docs/brand/lore-logo.png
+!/Start Fable.cmd
+!/docs/GUIDE.md

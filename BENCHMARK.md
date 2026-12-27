@@ -1,4 +1,4 @@
-# Fable CPU audition
+# Lore CPU audition
 
 Ryzen 7 5700G, 8 cores and 16 hardware threads, Windows, approximately 14 GB usable system RAM. One cold process per Kokoro model. The times include loading Python libraries and models, rendering ten lines, inserting nine short pauses, and writing the WAVs. Peak values are the Python process peak working set. Other programs were running and model downloads were active. Results are single runs, not guaranteed throughput.
 
@@ -26,7 +26,7 @@ VoxCPM2 ran locally in llama-tts on six CPU threads. Each take starts a separate
 
 Listen to auditions/acting/comparison.wav. Both readings use the same synthetic reference and identical words. The second has more force and a longer lead-in. It falls short of a full shout, and the first sounds soft rather than fully whispered. The voice remained recognizable in this pair. This is a subjective listening check. No independent listener, real actor sample, or long-term consistency trial was available. Laughter, crying and breath cues remain untested.
 
-Fable uses the name Finn for this generated voice. Its local source is auditions/acting/cast.wav, copied to library/fablecast.wav. A smoke test using a Python audit hook that blocked outbound Python connections rendered an additional Kokoro preview successfully. The computer remained connected to the network.
+Lore uses the name Finn for this generated voice. Its local source is auditions/acting/cast.wav, copied to library/fablecast.wav. A smoke test using a Python audit hook that blocked outbound Python connections rendered an additional Kokoro preview successfully. The computer remained connected to the network.
 
 ## Mixed scene
 

@@ -147,7 +147,7 @@ def export(project):
     (folder/'scene.json').write_text(json.dumps(manifest,indent=2))
     player=Path('player.html').read_text(encoding='utf8')
     (folder/'preview.html').write_text(player.replace('__SCENE__',json.dumps(manifest).replace('<','\\u003c')),encoding='utf8')
-    (folder/'README.md').write_text('''# Fable scene for Claude
+    (folder/'README.md').write_text('''# Lore scene for Claude
 Read scene.json relative to this directory. Play mix.wav once OR all tracks from zero. Each line audio is isolated. Times including mouth cues are absolute seconds. Use the audio clock, even after a seek. For each speaker find the cue with start <= t < end. Default to X. Multiple speakers may overlap.
 A closed, B teeth, C open, D wide, E rounded, F puckered, G teeth on lip, H tongue raised, X resting.
 For animation first, import JSON with a lines array of objects containing speaker (cast ID), text, start, end in seconds. Divide frame numbers by actual fps.

@@ -1,10 +1,10 @@
 #!/bin/sh
 set -eu
 [ "$(git symbolic-ref --short -q HEAD)" = main ] || exit 0
-[ "$(git remote get-url --push origin)" = https://Y3su@github.com/Y3su/fable.git ] || exit 1
+[ "$(git remote get-url --push origin)" = https://Y3su@github.com/Y3su/lore.git ] || exit 1
 if git ls-files -ci --exclude-from=.gitignore | grep -q .; then
   echo "Sync stopped. Check tracked files against .gitignore." >&2
   exit 1
 fi
 git push origin HEAD:refs/heads/main
-test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)" || { echo "Fable remote verification failed" >&2; exit 1; }
+test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)" || { echo "Lore remote verification failed" >&2; exit 1; }

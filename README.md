@@ -1,54 +1,78 @@
-# Fable
+![Lore, an open book with a voice waveform beside the lighthouse at dusk](docs/brand/lore-banner.svg)
 
-A local Windows voiceover editor for personal animated shorts. Start with **Start Fable.cmd** and keep its console open. The editor runs at http://127.0.0.1:8764/ on this PC. The installed runtime uses Python 3.14, ONNX Runtime on CPU, and local model files. No API keys or cloud service are required. Use the same browser profile between sessions.
+<p align="center">
+  <a href="https://github.com/Y3su/lore/actions/workflows/check.yml"><img src="https://github.com/Y3su/lore/actions/workflows/check.yml/badge.svg" alt="Source checks"></a>
+  <img src="https://img.shields.io/badge/Python-3.14-252735?logo=python&logoColor=white" alt="Python 3.14">
+  <img src="https://img.shields.io/badge/Windows-CPU-252735" alt="Windows CPU">
+  <img src="https://img.shields.io/badge/voice_generation-offline-ED3D0C" alt="Offline voice generation">
+</p>
 
-## First scene
+# Lore
 
-- Press the black play button to hear The Lighthouse. Click the waveform to seek. Select a line, change the voice or pace, and render it. Use the radio buttons to compare and restore recorded takes. Lock any take that must not change.
-- Use the pencil next to the title to save a project JSON, start a new scene or import JSON. The active scene is saved in browser storage. Project JSON references files in library, so keep that folder with your backups. Scene exports are portable audio packages, separate from editable project backups.
-- Paste script accepts one line per speaker, such as **Luna: I thought you left.** Use Voices to rename a preset. Presets are shared across lines and each preset has one character name per project.
-- Preview uses INT8 Kokoro. Production uses full precision Kokoro. These are two numerical formats for the same English voices. Full precision does not guarantee a more dramatic reading. Try punctuation and pace. Render scene works through unlocked lines. Stop after line finishes the current render. When auditioning an alternative to an existing production take, select it in Takes to use it.
-- For custom voices use **Voices**. Add an original voice description or a 5–30 second WAV of yourself or someone who authorized cloning. Keep references clean and dry. Custom voices use the separate experimental VoxCPM2 engine. Set the acting direction per line. This engine has one render setting and can be slow on CPU. Listen carefully for extra words or changes to the actor's identity.
-- For fixed shots expand **Shot timing & cast**. Enter start and end in seconds. A blank start follows the previous clip and gap. Shorten or rerecord an overrun. Changing pace on a preset generates a new take. Custom voices can use a spoken pace direction. For animation first, import a file like timing-example.json via the pencil menu.
-- Export scene writes a new folder inside exports. Give the animation coder that folder's README and scene.json. Use either mix.wav or the individual track files. Clip starts and mouth cues in the JSON are absolute scene seconds. Mouth shapes are estimates. Correct individual start/end/shape entries in the exported JSON if necessary.
-- Only share files you intend to provide. The app keeps audio, custom reference recordings, take history and local logs on disk. Use permission and license terms appropriate to each voice. No original actor recordings were supplied for the tests.
+**Direct a voice cast for your animated short, one line at a time.**
 
-## Reproduce the measurements
+Lore turns an English script into narration, character dialogue and timed mouth cues on a Windows PC. Try a whisper, compare two readings of a shout, then lock the take that works. When the scene is ready, export the audio and timing data together for your animation code.
 
-In this folder use .venv\Scripts\python.exe with bench.py preview or bench.py full. Each run starts fresh and writes WAV files and a metrics JSON in auditions. Run validate.py to check stems, caption counts, timestamps, mouth cues and fixed-window rejection. Run vox.py to test a synthetic character with two acting directions. Exit the studio before benchmarking on low memory systems.
+[Start locally](#start-locally) · [Studio preview](#studio-preview) · [Animation handoff](#animation-handoff) · [Performance](#performance) · [Studio guide](docs/GUIDE.md)
 
-## Components
+## Start locally
 
-- [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) and [kokoro-onnx release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0). Files under models include 92 MB INT8 and 326 MB full ONNX, plus a 28 MB voice pack. The app lists the American and British presets only.
-- [VoxCPM2 GGUF](https://huggingface.co/ggml-org/VoxCPM2-GGUF) uses the Q8_0 backbone and BF16 projector, about 3.57 GB total. The [llama.cpp Windows CPU release](https://github.com/ggml-org/llama.cpp/releases/tag/b13732) is in llama.
-- [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync/releases/tag/v1.14.0) for English cues. Keep its Windows release files together under lip.
-- Python package pins are in requirements.txt. To rebuild the environment, use python -m venv .venv and .venv\Scripts\python.exe -m pip install -r requirements.txt. Keep models, library, auditions and binaries in place. The demo uses auditions/preview/0.wav through 9.wav.
-- If a custom take fails, inspect vox.log. If the page fails to load, restart Start Fable.cmd. Use a shorter scene if memory is tight. Exports are limited to 15 minutes and a memory budget for track mixing.
+**On the configured studio PC**, double-click **Start Lore.cmd**, leave the console open and visit [the local editor](http://127.0.0.1:8764/). If you used Fable, open Lore in the same browser profile to keep your active scene. The original launcher still works.
 
-The built-in Finn custom profile uses the locally designed synthetic reference saved in library/fablecast.wav. Select it from Voice to enter acting directions.
+**On a fresh clone**, follow the [runtime and model checklist](docs/GUIDE.md#components). Git contains the source and documentation. You need the local models, Windows tools and demo audio separately. Voice generation runs offline once installed, with no API key or subscription.
+
+## Studio preview
+
+![The Lighthouse in Lore with the script, delivery controls, takes and scene waveform](docs/brand/lore-editor.png)
+
+### Try a scene in The Lighthouse
+
+1. Play the opening exchange. Select Elias’s line **“Wait. Do you hear that? Someone’s knocking on the glass.”**
+2. Choose **Whisper** and add a direction such as *Keep your voice low so the person outside can’t hear you.*
+3. Select **Render line**. Listen to the new take beside the original. Use **Check voice** if Lore flags a possible change in the character’s voice.
+4. Lock your preferred take. Change the next line without regenerating the rest of the scene.
+
+For a new script, choose **Paste script** and put each speaker on a separate line.
+
+```text
+Narrator: The lantern flickered twice.
+Elias: Did you see that?
+Luna: I did. And I think it saw us.
+```
+
+### Choose a delivery
+
+| Goal | Control | What to listen for |
+| --- | --- | --- |
+| Block out the scene | Preview · Kokoro INT8 | Rhythm, gaps and overlaps |
+| Record a natural reading | Production · full precision Kokoro | Clarity and timing changes |
+| Direct a character | Whisper, Shout or Laugh · VoxCPM2 | Emotion, accent and any extra words |
+| Keep the same voice across deliveries | Match the acting voice for natural lines | Compare a calm take with the strongest emotion |
+
+Use **Hear examples** to audition Finn and Luna saying the same words four ways. For your own cast, start with a preset, describe an original voice or use a 5–30 second WAV from a consenting speaker. Listen before approving each take. Speaker similarity is a review aid, especially for breathy or forceful lines.
 
 ## Animation handoff
 
-Each new export includes a standalone preview.html. Keep it beside mix.wav. Select any line to jump to its timing, listen at half speed or move by 40 milliseconds. The simple face shapes help check the cues. To adjust a boundary, pause, expand Correct a mouth cue, select a speaker, then choose Shorter or Longer. Save the corrected JSON and use it with the original audio. The HTML preview contains the original data. Load the revised JSON in the correction panel to check your edit.
+**Script first** · Render the performances, then animate against the exported timestamps.
 
-Use auditions/Showcase.json with the editor's project import to reopen The Lighthouse with Finn. This project depends on the local library. Only the export folder needs to travel with the animation project.
+**Animation first** · Import [timed dialogue](timing-example.json) or set shot windows in the editor. Rerecord lines that overrun a shot.
 
-## Directed performances
+| Export | How to use it |
+| --- | --- |
+| `mix.wav` | Play the complete scene against a single audio clock. |
+| `track-*.wav` | Mix speakers separately. Mute the full mix when using these tracks. |
+| `scene.json` | Read absolute line and mouth cue times in seconds, including overlapping speakers. |
+| `captions.srt` | Import subtitles into the video editor. |
+| `preview.html` | Check lip sync at half speed and save corrected cues before animating. |
 
-Choose **Hear examples** in Delivery to compare Finn and Luna on the same line in four deliveries. Try **Whisper**, **Shout**, or **Laugh** on any unlocked line. Natural keeps the existing engine and pace controls. Directed performances use VoxCPM2 locally, even for presets. The first preset take creates a local reference from a neutral sentence. Its timbre can differ from Kokoro, especially across extreme emotions.
+Keep the export folder together. For an editable backup, save the project JSON and its local `library` folder too. Git excludes recordings, generated takes and exports.
 
-Whisper uses a quiet direction and a breathier sound treatment. Shout changes the performance prompt, stresses punctuation and adds edge to the recorded voice. Finn and Luna each use a blend of their own neutral and urgent recordings for shouting. Luna uses a longer reference for whispering and laughing. Laugh adds a short chuckle to the spoken input unless already present. The original dialogue stays in the subtitles. Inspect mouth cues before using the laugh in a close-up. Specify the line's motivation in Direction. Use short sentences for the most control.
+## Performance
 
-Render line produces another take. Use the radio button to select a take, or use the round play control to hear an alternative without changing the selection. Raw plays the untreated native WAV from library. Locked lines stay untouched. Files with .meta.json include the model, acting direction, random seed and runtime. Directed generation takes more memory and time than regular speech. The local installation does not call ElevenLabs.
+On a Ryzen 7 5700G, a ten-line scene produced about 28 seconds of speech in **12.51 seconds** with Preview and **14.25 seconds** with Production. Directed acting is slower. A separate 1.92-second shout took 12.47 seconds for Finn and 22.22 seconds for Luna.
 
-## Keeping a character consistent
+These were single CPU runs. Luna’s more forceful readings sometimes sounded like firm warnings, and whispers were harder to match to her natural voice. See [listening notes, timing tests and speaker comparisons](BENCHMARK.md).
 
-For a preset such as Luna, enable **Match the acting voice for natural lines** on each natural line before rendering. This uses VoxCPM2 for the whole performance. Finn and saved references use this engine automatically. The first take for Finn and Luna uses a tested seed per delivery. Render another take to get a variation. Select and lock the one you prefer.
+## Project resources
 
-Use **Compare** or **Check voice** beside a directed take to play the original and the performance. The comparison uses the original character reference even when the acting model gets an extended recording. The optional local [CAMPPlus model](https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx) lives at `models/campplus.onnx`. Fable flags cosine similarity under 0.40, clips shorter than 1.3 seconds, or missing scores. This threshold is a listening reminder. Changes in pitch, breath, words and duration can affect the score. Always listen before locking a take.
-
-## Source checkout
-
-The GitHub repository contains source only. A fresh clone requires a Python virtual environment with requirements.txt and separate local assets. Restore models, llama, lip, auditions and library from your own trusted installation before launching. Keep project JSON and recordings backed up separately.
-
-This workstation uses Git hooks configured with `git config core.hooksPath .githooks`. Each commit on main pushes to Y3su/fable and verifies the remote revision. New clones require explicit hook setup and the same authenticated origin URL. Review staged changes and add new source paths to .gitignore individually. Use Conventional Commits. To disable automatic pushes locally run `git config --unset core.hooksPath`.
+[Studio guide](docs/GUIDE.md) · [Source checkout](docs/GUIDE.md#source-checkout) · [Vector logo](docs/brand/lore-logo.svg) · [PNG icon](docs/brand/lore-logo.png) · [Wordmark](docs/brand/lore-wordmark.svg) · [Banner](docs/brand/lore-banner.svg)
